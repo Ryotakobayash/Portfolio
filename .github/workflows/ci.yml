@@ -34,7 +34,9 @@ jobs:
         run: pnpm build
 
   e2e:
-    runs-on: ubuntu-latest
+    # Playwright 1.56 は Ubuntu 26.04 の Chromium に未対応のため 24.04 に固定する。
+    # Playwright を 26.04 対応版に上げたら ubuntu-latest に戻してよい。
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
