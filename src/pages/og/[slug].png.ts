@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { getPublishedPosts } from '../../utils/posts';
 import { createResponseCache } from '../../utils/responseCache';
 import { SITE_NAME_UPPER } from '../../consts';
+import { themeColors } from '../../styles/generated/theme-colors';
 import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
 
@@ -11,16 +12,17 @@ import { Resvg } from '@resvg/resvg-js';
 
 const getCached = createResponseCache();
 
-// ライトテーマ(global.css)の計器盤パレット
+// サイトのライトテーマと同じ色を使う。satori は CSS 変数を読めないため、
+// tokens/ の DTCG トークンから生成した定数を参照する
+const light = themeColors.light;
 const C = {
-    bg: '#f5eddc',
-    bgCard: '#ede5ce',
-    text: '#181818',
-    textSecondary: '#4a3f30',
-    muted: '#6e624f',
-    border: '#c8baa0',
-    primary: '#466557',
-    accent2: '#996b24',
+    bg: light.bg,
+    bgCard: light['bg-card'],
+    text: light.text,
+    muted: light['text-muted'],
+    border: light.border,
+    primary: light.primary,
+    accent2: light['accent-2'],
 };
 
 // リポジトリ同梱の Noto Sans JP(フル収録)を読み込む。

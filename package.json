@@ -21,6 +21,8 @@
     "a11y:pages": "node scripts/a11y-pages.mjs",
     "test": "playwright test",
     "test:unit": "node --test \"tests/unit/**/*.test.ts\"",
+    "tokens:build": "tz build",
+    "tokens:check": "tz build && git diff --exit-code -- src/styles/generated",
     "preview:deploy": "node scripts/preview-deploy.mjs"
   },
   "dependencies": {
@@ -55,6 +57,9 @@
     "@axe-core/playwright": "4.10.2",
     "@biomejs/biome": "^2.5.14",
     "@playwright/test": "1.56.1",
+    "@terrazzo/cli": "2.11.0",
+    "@terrazzo/parser": "2.11.0",
+    "@terrazzo/plugin-css": "2.11.0",
     "@types/react": "^19.2.8",
     "@types/react-dom": "^19.2.3",
     "@types/three": "^0.184.0",

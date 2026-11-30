@@ -3,6 +3,10 @@
    Inspired by 1960s Space Race × Swiss Typography
    =================================================== */
 
+/* 色と影（ダーク・ライト）は tokens/ の DTCG トークンから生成する。
+   値を変えるときは tokens/*.json を編集して `pnpm tokens:build` を実行する */
+@import "./generated/tokens.css";
+
 /* Outfit (欧文) — セルフホスト variable font。和文は Noto Sans JP 等のシステムフォントに委譲する */
 @font-face {
   font-family: "Outfit";
@@ -23,56 +27,6 @@
   descent-override: 26.22%;
   line-gap-override: 0%;
   size-adjust: 99.17%;
-}
-
-/* ===== CSS Variables (Dark — default) ===== */
-:root,
-[data-theme="dark"] {
-  /* Base */
-  --color-bg: #181818;
-  --color-bg-secondary: #1f1f1f;
-  --color-bg-card: #202020;
-  --color-text: #f5eddc;
-  --color-text-secondary: #b8a88a;
-  --color-text-muted: #9a8f7b; /* カード背景上でもWCAG AAを満たす */
-  --color-border: #3a3530;
-
-  /* Accents */
-  --color-primary: #7aa090;
-  /* 青緑 */
-  --color-primary-light: rgba(122, 160, 144, 0.12);
-  --color-accent: #cc4444; /* WCAG AA: 4.5+ */
-  /* 暗い赤 */
-  --color-accent-2: #c99040;
-  --color-hatena: #00a4de; /* はてなブランド色。暗背景ではそのままで AA を満たす */
-  /* 暗い黄 */
-  --color-accent-3: #d17855; /* WCAG AA: 4.5+ */
-  /* オレンジ */
-
-  /* Shadows — subtle, no glow */
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
-
-}
-
-/* ===== Light Theme ===== */
-[data-theme="light"] {
-  --color-bg: #f5eddc;
-  --color-bg-secondary: #ede5ce;
-  --color-bg-card: #ede5ce;
-  --color-text: #181818;
-  --color-text-secondary: #4a3f30;
-  --color-text-muted: #6e624f; /* WCAG AA: 4.5+ */
-  --color-border: #c8baa0;
-
-  --color-primary: #466557; /* WCAG AA: 4.5+ */
-  --color-primary-light: rgba(92, 127, 113, 0.1);
-  --color-accent: #802520;
-  --color-accent-2: #86601f; /* WCAG AA: bg 4.86 / bg-secondary 4.51 */
-  --color-hatena: #006a90; /* はてなブランド色を暗くしたもの。WCAG AA: bg 5.20 / bg-secondary 4.82 */
-  --color-accent-3: #995530; /* WCAG AA: 4.5+ */
-
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
-
 }
 
 /* ===== Shared Tokens ===== */

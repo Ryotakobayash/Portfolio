@@ -1,0 +1,20 @@
+{
+  "palette": {
+    "$type": "color",
+    "$description": "テーマをまたいで共有する基準色。ライトとダークで背景・文字の役割が入れ替わる",
+    "ink": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.0941, 0.0941, 0.0941],
+        "hex": "#181818"
+      }
+    },
+    "paper": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.9608, 0.9294, 0.8627],
+        "hex": "#f5eddc"
+      }
+    }
+  }
+}

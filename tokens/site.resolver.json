@@ -1,0 +1,42 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/resolver.json",
+  "name": "ryota-personal-site",
+  "version": "2025.10",
+  "description": "個人サイトの色トークン。theme modifier でダーク（既定）とライトを切り替える",
+  "sets": {
+    "base": {
+      "description": "テーマ共通の基準色",
+      "sources": [
+        {
+          "$ref": "./base.tokens.json"
+        }
+      ]
+    }
+  },
+  "modifiers": {
+    "theme": {
+      "description": "html の data-theme 属性に対応する",
+      "contexts": {
+        "dark": [
+          {
+            "$ref": "./theme-dark.tokens.json"
+          }
+        ],
+        "light": [
+          {
+            "$ref": "./theme-light.tokens.json"
+          }
+        ]
+      },
+      "default": "dark"
+    }
+  },
+  "resolutionOrder": [
+    {
+      "$ref": "#/sets/base"
+    },
+    {
+      "$ref": "#/modifiers/theme"
+    }
+  ]
+}

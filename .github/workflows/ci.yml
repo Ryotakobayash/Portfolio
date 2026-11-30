@@ -24,6 +24,9 @@ jobs:
       - name: Lint
         run: pnpm biome lint src/
 
+      - name: Design tokens are up to date
+        run: pnpm tokens:check
+
       - name: Unit tests
         run: pnpm test:unit
 

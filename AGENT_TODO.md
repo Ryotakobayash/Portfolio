@@ -71,6 +71,7 @@ AIエージェントはタスク着手時にまずこのテーブルを走査し
 | [`TASK-036`](#task-036) | 既知の脆弱性がある依存パッケージの更新 | P0 | `DONE` | `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `scripts/csp-headers.mjs`, `src/pages/og/[slug].png.ts` |
 | [`TASK-037`](#task-037) | APIとOGP画像のサーバー側キャッシュ（CDNキャッシュ回避への対策） | P1 | `DONE` | `src/utils/responseCache.ts`, `src/pages/api/`, `src/pages/og/[slug].png.ts` |
 | [`TASK-038`](#task-038) | GA4の応答遅延への対策と計測ログの追加 | P1 | `DONE` | `src/utils/ga4Runner.ts`, `src/utils/ga4.ts`, `src/utils/responseCache.ts`, `src/pages/api/pv/` |
+| [`TASK-039`](#task-039) | 色トークンの DTCG Resolver 化（Terrazzo） | P2 | `DONE` | `tokens/`, `terrazzo.config.mjs`, `src/styles/`, `src/pages/og/[slug].png.ts` |
 
 ---
 
@@ -285,6 +286,24 @@ AIエージェントはタスク着手時にまずこのテーブルを走査し
 - Acceptance Criteria:
   - [x] talks 一覧と全スライドで axe の serious 以上の違反が 0 件であること（両テーマ）
   - [x] 読み上げ内容をテキストで確認できること
+
+---
+
+### [TASK-039] 色トークンの DTCG Resolver 化（Terrazzo）
+- Status: `DONE`
+- Completed: 2026-11-30
+- Priority: P2
+- Target Files: `tokens/`, `terrazzo.config.mjs`, `src/styles/`, `src/pages/og/[slug].png.ts`, `tests/unit/tokens.test.ts`
+- Verification Command: `pnpm tokens:check && pnpm test:unit && pnpm build`
+- User Context: 別媒体に書いた DTCG の動向記事に関連する技術を、このサイトで試したい。
+- Specifications:
+  - [x] 色と影を DTCG 2025.10 形式で定義し、ダーク・ライトを Resolver の `theme` modifier で切り替える
+  - [x] Terrazzo で CSS 変数と OG 画像用の TypeScript 定数を生成する
+  - [x] CI で生成物の更新漏れを検出する
+  - [x] 試した結果を `docs/research/dtcg-resolver-trial.md` に残す
+- Acceptance Criteria:
+  - [x] 両テーマの色と影（28個）の計算値が変更前と一致すること
+  - [x] 両テーマのコントラスト比をユニットテストで検査すること
 
 ---
 
