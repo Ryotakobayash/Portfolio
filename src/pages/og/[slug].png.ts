@@ -43,6 +43,8 @@ function hashString(s: string): number {
 
 type Node = { type: string; props: Record<string, unknown> };
 
+// 新しい satori は box-sizing の既定が content-box のため、枠線・余白を含めて寸法を決める要素には
+// border-box を明示する（ないと枠が画像の外へはみ出す）
 // 同心円の軌道リング(OrbitalBackground のモチーフ)。中心 (cx, cy)・タイトルハッシュで傾きが変わる
 function orbitRings(cx: number, cy: number, tilt: number, satellites: number[]): Node[] {
     const ring = (r: number, style: Record<string, unknown>): Node => ({
@@ -53,6 +55,7 @@ function orbitRings(cx: number, cy: number, tilt: number, satellites: number[]):
                 left: `${cx - r}px`,
                 top: `${cy - r}px`,
                 width: `${r * 2}px`,
+                boxSizing: 'border-box',
                 height: `${r * 2}px`,
                 borderRadius: '9999px',
                 ...style,
@@ -90,14 +93,15 @@ function orbitRings(cx: number, cy: number, tilt: number, satellites: number[]):
                     width: '280px',
                     height: '280px',
                     borderRadius: '9999px',
-                    border: `1.5px dashed ${C.accent2}`,
+                    boxSizing: 'border-box',
+                    border: `2px dashed ${C.accent2}`,
                     transform: `rotate(${tilt}deg) scaleY(0.32)`,
                 },
             },
         },
         // 外周軌道
-        ring(150, { border: `1.5px solid ${C.border}` }),
-        ring(225, { border: `1.5px dashed ${C.border}` }),
+        ring(150, { border: `2px solid ${C.border}` }),
+        ring(225, { border: `2px dashed ${C.border}` }),
         ring(300, { border: `1px solid ${C.border}` }),
         // 軌道上の衛星(位置はハッシュ由来)
         dot(150, satellites[0], 12, C.primary),
@@ -238,7 +242,7 @@ export const GET: APIRoute = async ({ params }) => {
             style: {
                 fontSize: '23px',
                 color: C.primary,
-                border: `1.5px solid ${C.border}`,
+                border: `2px solid ${C.border}`,
                 borderRadius: '4px',
                 padding: '7px 16px',
                 backgroundColor: C.bgCard,
@@ -257,6 +261,7 @@ export const GET: APIRoute = async ({ params }) => {
                     height: '100%',
                     backgroundColor: C.bg,
                     fontFamily: 'Noto Sans JP',
+                    boxSizing: 'border-box',
                     padding: '28px',
                 },
                 children: [
@@ -272,6 +277,7 @@ export const GET: APIRoute = async ({ params }) => {
                                 height: '100%',
                                 border: `2px solid ${C.border}`,
                                 borderRadius: '8px',
+                                boxSizing: 'border-box',
                                 padding: '48px 56px',
                                 position: 'relative',
                                 overflow: 'hidden',

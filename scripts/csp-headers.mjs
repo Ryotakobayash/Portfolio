@@ -17,6 +17,7 @@ import { createHash } from 'node:crypto';
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const ROOT = process.cwd();
 const DIST_CLIENT = path.join(ROOT, 'dist/client');
@@ -100,15 +101,17 @@ function inlineScripts(html) {
 
 /** Astro がアイランド用に埋め込むスクリプト（本番ビルド版）をパッケージから読む */
 async function astroIslandScripts() {
+    // ランタイムは Astro 7.4 から @astrojs/runtime に分かれた。直接の依存ではないため、Astro を起点に解決する
     const require = createRequire(import.meta.url);
-    const astroDir = path.dirname(require.resolve('astro/package.json'));
+    const requireFromAstro = createRequire(require.resolve('astro/package.json'));
     const files = [
-        'dist/runtime/server/astro-island.prebuilt.js',
-        ...['idle', 'load', 'media', 'only', 'visible'].map((d) => `dist/runtime/client/${d}.prebuilt.js`),
+        'server/astro-island.prebuilt.js',
+        ...['idle', 'load', 'media', 'only', 'visible'].map((d) => `client/${d}.prebuilt.js`),
     ];
     const scripts = [];
     for (const file of files) {
-        const mod = await import(path.join(astroDir, file));
+        const modulePath = requireFromAstro.resolve(`@astrojs/runtime/_internal/${file}`);
+        const mod = await import(pathToFileURL(modulePath).href);
         scripts.push(mod.default);
     }
     return scripts;

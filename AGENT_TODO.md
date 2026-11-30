@@ -68,6 +68,8 @@ AIエージェントはタスク着手時にまずこのテーブルを走査し
 | [`TASK-033`](#task-033) | サイト全体のFX（CRT装飾）機能の削除 | P1 | `DONE` | `src/layouts/BaseLayout.astro`, `src/styles/global.css`, `src/components/CRTOverlay.astro` |
 | [`TASK-034`](#task-034) | talks・スライドのa11y修正と読み上げ内容の確認手段 | P1 | `DONE` | `src/pages/talks.astro`, `src/pages/slides/[slug].astro`, `src/components/slides/`, `scripts/` |
 | [`TASK-035`](#task-035) | スライド画面で読み上げ内容をプレビューする機能 | P1 | `DONE` | `src/pages/slides/[slug].astro`, `src/components/slides/srPreview.ts` |
+| [`TASK-036`](#task-036) | 既知の脆弱性がある依存パッケージの更新 | P0 | `DONE` | `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `scripts/csp-headers.mjs`, `src/pages/og/[slug].png.ts` |
+| [`TASK-037`](#task-037) | APIとOGP画像のサーバー側キャッシュ（CDNキャッシュ回避への対策） | P1 | `IN_PROGRESS` | `src/utils/responseCache.ts`, `src/pages/api/`, `src/pages/og/[slug].png.ts` |
 
 ---
 
@@ -107,6 +109,37 @@ AIエージェントはタスク着手時にまずこのテーブルを走査し
 ---
 
 ## 🚀 Active Tasks
+
+### [TASK-036] 既知の脆弱性がある依存パッケージの更新
+- Status: `DONE`
+- Completed: 2026-11-30
+- Priority: P0
+- Target Files: `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `scripts/csp-headers.mjs`, `src/pages/og/[slug].png.ts`
+- Verification Command: `pnpm audit --prod && pnpm build && pnpm test`
+- User Context: 2026-11-30 のセキュリティ確認で `pnpm audit --prod` が83件を報告した。サーバーで動く `@grpc/grpc-js` と `sharp` を優先し、表示を変えずに更新する。
+- Result: `pnpm audit --prod` の警告は83件から3件になった。残りの `path-to-regexp`・`glob`・`minimatch` は上流の固定やメジャー更新が必要なため、上流の更新を待つ
+- Specifications:
+  - [x] `@grpc/grpc-js` を 1.14.5 以上、`sharp` を 0.35.5 以上にする
+  - [x] `astro`・`highcharts`・`satori` などを修正済みのバージョンにする
+- Acceptance Criteria:
+  - [x] lint・型チェック・ビルド・テストが通ること
+  - [x] グラフと OGP 画像の表示が崩れていないこと
+
+---
+
+### [TASK-037] APIとOGP画像のサーバー側キャッシュ（CDNキャッシュ回避への対策）
+- Status: `IN_PROGRESS`
+- Priority: P1
+- Target Files: `src/utils/responseCache.ts`, `src/pages/api/`, `src/pages/og/[slug].png.ts`
+- Verification Command: `pnpm test:unit && pnpm build && pnpm test`
+- User Context: URL のクエリを変えると CDN キャッシュを外れ、毎回 GA4・GitHub への問い合わせや画像生成が走る。アプリ層のレート制限は見送り方針のままとし、同じ結果を関数インスタンス内で使い回して負荷を抑える。
+- Specifications:
+  - [ ] レスポンスを `s-maxage` と同じ期間メモリに保持し、同時リクエストの処理を1回にまとめる
+  - [ ] キャッシュのキーにクエリなどの任意の入力を使わず、件数を公開記事の数に抑える
+- Acceptance Criteria:
+  - [ ] クエリを変えて連続で呼んでも、同じインスタンスでは外部APIの呼び出しや画像生成が1回で済むこと
+
+---
 
 ### [TASK-027] CSPをReport-OnlyからEnforceへ移行
 - Status: `IN_PROGRESS`

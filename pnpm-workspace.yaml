@@ -4,7 +4,10 @@ allowBuilds:
 
 overrides:
   protobufjs: 7.6.5
-  tar: 7.5.19
+  tar: 7.5.23
+  # 上流が修正前のバージョンに固定しているため、同じ系列の修正版に上げる
+  satori>fflate: 0.7.5
+  '@rollup/pluginutils>rollup': 4.68.8
 
 supportedArchitectures:
   os:
@@ -18,3 +21,10 @@ supportedArchitectures:
     - current
     - glibc
     - musl
+
+# astro2tsx は @emnapi/runtime を依存に宣言していない。
+# 補わないと core（1.x）と合わない 2.0 beta が選ばれ、astro check が起動しない
+packageExtensions:
+  '@astrojs/astro2tsx@0.1.1':
+    dependencies:
+      '@emnapi/runtime': 1.11.3
