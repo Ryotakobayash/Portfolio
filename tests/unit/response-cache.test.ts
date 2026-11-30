@@ -74,3 +74,48 @@ describe('createResponseCache', () => {
         assert.deepEqual(await (await cache('a', create)).json(), { call: 1 });
     });
 });
+
+describe('createResponseCache の失敗時の応答', () => {
+    const DEGRADED = 'public, s-maxage=60, stale-while-revalidate=300';
+    const fail = async (): Promise<Response> => {
+        throw new Error('失敗');
+    };
+    const fallback = () => Response.json({ source: 'fallback' }, { headers: { 'Cache-Control': DEGRADED } });
+
+    test('前回のデータがなければ代わりの応答を返し、60秒後に取得し直す', async () => {
+        const { state, cache, create } = setup();
+        assert.deepEqual(await (await cache('a', fail, fallback)).json(), { source: 'fallback' });
+        state.time = 59_999;
+        assert.deepEqual(await (await cache('a', create, fallback)).json(), { source: 'fallback' });
+        state.time = 60_000;
+        assert.deepEqual(await (await cache('a', create, fallback)).json(), { call: 1 });
+    });
+
+    test('前回のデータがあればそれを返し、保持時間だけ短くする', async () => {
+        const { state, cache, create } = setup();
+        await cache('a', create, fallback);
+        state.time = 3_600_000;
+        const response = await cache('a', fail, fallback);
+        assert.deepEqual(await response.json(), { call: 1 });
+        assert.equal(response.headers.get('Cache-Control'), DEGRADED);
+        assert.match(response.headers.get('Content-Type') ?? '', /application\/json/);
+        state.time += 60_000;
+        assert.deepEqual(await (await cache('a', create, fallback)).json(), { call: 2 });
+    });
+
+    test('失敗が続いても、取得から24時間たったデータは返さない', async () => {
+        const { state, cache, create } = setup();
+        await cache('a', create, fallback);
+        const day = 24 * 60 * 60 * 1000;
+        state.time = day - 60_000;
+        assert.deepEqual(await (await cache('a', fail, fallback)).json(), { call: 1 });
+        state.time = day;
+        assert.deepEqual(await (await cache('a', fail, fallback)).json(), { source: 'fallback' });
+    });
+
+    test('前回のデータを別のキーには使わない', async () => {
+        const { cache, create } = setup();
+        await cache('a', create, fallback);
+        assert.deepEqual(await (await cache('b', fail, fallback)).json(), { source: 'fallback' });
+    });
+});

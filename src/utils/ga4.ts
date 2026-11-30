@@ -5,6 +5,11 @@ import {
     GCP_WORKLOAD_IDENTITY_POOL_PROVIDER_ID,
     GCP_SERVICE_ACCOUNT_EMAIL,
 } from 'astro:env/server';
+import type { protos } from '@google-analytics/data';
+import { createGa4Runner, type Ga4Connection } from './ga4Runner';
+
+type RunReportRequest = protos.google.analytics.data.v1beta.IRunReportRequest;
+type RunReportResponse = protos.google.analytics.data.v1beta.IRunReportResponse;
 
 export { GA4_PROPERTY_ID };
 
@@ -31,10 +36,10 @@ export function isGA4Configured(): boolean {
 }
 
 /**
- * Vercel OIDC + Workload Identity Federation で認証した GA4 Data API クライアントを生成する。
- * isGA4Configured() が true のときのみ呼ぶこと。
+ * Vercel OIDC + Workload Identity Federation で認証した GA4 Data API への接続を作る。
+ * Vercel の OIDC トークンは、アクセストークンを更新するたびに、そのときのリクエストから取得する。
  */
-export async function createAnalyticsClient() {
+async function connect(): Promise<Ga4Connection<RunReportRequest, RunReportResponse>> {
     const { getVercelOidcToken } = await import('@vercel/oidc');
     const { ExternalAccountClient } = await import('google-auth-library');
 
@@ -51,11 +56,28 @@ export async function createAnalyticsClient() {
             getSubjectToken: () => getVercelOidcToken(),
         },
     });
-
-    if (authClient) {
-        authClient.scopes = ['https://www.googleapis.com/auth/analytics.readonly'];
-    }
+    if (!authClient) throw new Error('GA4 の認証クライアントを作成できませんでした');
+    authClient.scopes = ['https://www.googleapis.com/auth/analytics.readonly'];
 
     const { BetaAnalyticsDataClient } = await import('@google-analytics/data');
-    return new BetaAnalyticsDataClient({ authClient: authClient as any });
+    const client = new BetaAnalyticsDataClient({ authClient: authClient as any });
+
+    return {
+        authorize: () => authClient.getAccessToken(),
+        report: async (request, timeoutMs) => {
+            const [response] = await client.runReport(request, { timeout: timeoutMs });
+            return response;
+        },
+        close: () => client.close(),
+    };
 }
+
+/**
+ * GA4 のレポートを取得する。接続は関数インスタンス内で使い回し、時間がかかりすぎたら例外を投げる。
+ * isGA4Configured() が true のときのみ呼ぶこと。
+ */
+export const runGA4Report = createGa4Runner({
+    connect,
+    // トークンや問い合わせの内容は記録しない
+    log: (entry) => (entry.result === 'ok' ? console.info : console.warn)(JSON.stringify(entry)),
+});

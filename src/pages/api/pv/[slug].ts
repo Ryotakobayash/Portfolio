@@ -5,7 +5,7 @@ import {
     GA4_CACHE_CONTROL,
     GA4_DEGRADED_CACHE_CONTROL,
     isGA4Configured,
-    createAnalyticsClient,
+    runGA4Report,
 } from '../../../utils/ga4';
 import { createResponseCache } from '../../../utils/responseCache';
 
@@ -39,11 +39,10 @@ async function createSlugResponse(slug: string): Promise<Response> {
     }
 
     try {
-        const analytics = await createAnalyticsClient();
         const oldSlugMatch = slug.match(/^\d{8}_(.*)$/);
         const oldSlug = oldSlugMatch ? oldSlugMatch[1] : slug;
 
-        const [response] = await analytics.runReport({
+        const response = await runGA4Report('slug', {
             property: `properties/${GA4_PROPERTY_ID}`,
             dateRanges: [{ startDate: `${PERIOD_DAYS - 1}daysAgo`, endDate: 'today' }],
             dimensions: [{ name: 'pagePath' }],
@@ -69,11 +68,15 @@ async function createSlugResponse(slug: string): Promise<Response> {
         );
     } catch (error) {
         console.error('GA4 slug API Error:', error instanceof Error ? error.message : 'unknown');
-        return Response.json(
-            { slug, count: null, source: 'fallback', periodDays: PERIOD_DAYS },
-            { headers: { 'Cache-Control': GA4_DEGRADED_CACHE_CONTROL } },
-        );
+        throw error; // 前回のデータか、取得できなかったことを示す応答に切り替える
     }
+}
+
+function createSlugFallback(slug: string): Response {
+    return Response.json(
+        { slug, count: null, source: 'fallback', periodDays: PERIOD_DAYS },
+        { headers: { 'Cache-Control': GA4_DEGRADED_CACHE_CONTROL } },
+    );
 }
 
 export const GET: APIRoute = async ({ params }) => {
@@ -89,5 +92,9 @@ export const GET: APIRoute = async ({ params }) => {
     }
 
     // 公開記事だと確認した slug だけをキーにして、保持する件数を記事数までに抑える
-    return getCached(slug, () => createSlugResponse(slug));
+    return getCached(
+        slug,
+        () => createSlugResponse(slug),
+        () => createSlugFallback(slug),
+    );
 };
