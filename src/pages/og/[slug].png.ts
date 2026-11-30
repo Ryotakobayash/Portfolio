@@ -1,11 +1,15 @@
 import type { APIRoute } from 'astro';
+import type { CollectionEntry } from 'astro:content';
 import { readFile } from 'node:fs/promises';
 import { getPublishedPosts } from '../../utils/posts';
+import { createResponseCache } from '../../utils/responseCache';
 import { SITE_NAME_UPPER } from '../../consts';
 import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
 
 // SSRモードで動作させるため、getStaticPathsはエクスポートしない
+
+const getCached = createResponseCache();
 
 // ライトテーマ(global.css)の計器盤パレット
 const C = {
@@ -43,6 +47,8 @@ function hashString(s: string): number {
 
 type Node = { type: string; props: Record<string, unknown> };
 
+// 新しい satori は box-sizing の既定が content-box のため、枠線・余白を含めて寸法を決める要素には
+// border-box を明示する（ないと枠が画像の外へはみ出す）
 // 同心円の軌道リング(OrbitalBackground のモチーフ)。中心 (cx, cy)・タイトルハッシュで傾きが変わる
 function orbitRings(cx: number, cy: number, tilt: number, satellites: number[]): Node[] {
     const ring = (r: number, style: Record<string, unknown>): Node => ({
@@ -53,6 +59,7 @@ function orbitRings(cx: number, cy: number, tilt: number, satellites: number[]):
                 left: `${cx - r}px`,
                 top: `${cy - r}px`,
                 width: `${r * 2}px`,
+                boxSizing: 'border-box',
                 height: `${r * 2}px`,
                 borderRadius: '9999px',
                 ...style,
@@ -90,14 +97,15 @@ function orbitRings(cx: number, cy: number, tilt: number, satellites: number[]):
                     width: '280px',
                     height: '280px',
                     borderRadius: '9999px',
-                    border: `1.5px dashed ${C.accent2}`,
+                    boxSizing: 'border-box',
+                    border: `2px dashed ${C.accent2}`,
                     transform: `rotate(${tilt}deg) scaleY(0.32)`,
                 },
             },
         },
         // 外周軌道
-        ring(150, { border: `1.5px solid ${C.border}` }),
-        ring(225, { border: `1.5px dashed ${C.border}` }),
+        ring(150, { border: `2px solid ${C.border}` }),
+        ring(225, { border: `2px dashed ${C.border}` }),
         ring(300, { border: `1px solid ${C.border}` }),
         // 軌道上の衛星(位置はハッシュ由来)
         dot(150, satellites[0], 12, C.primary),
@@ -136,17 +144,7 @@ function dotGrid(cols: number, rows: number, dotSize: number, gap: number, color
     };
 }
 
-export const GET: APIRoute = async ({ params }) => {
-    const { slug } = params;
-    if (!slug) return new Response('Not Found', { status: 404 });
-
-    const posts = await getPublishedPosts();
-    const post = posts.find((p) => (p.data.slug || p.id) === slug);
-
-    if (!post) {
-        return new Response('Post Not Found', { status: 404 });
-    }
-
+async function createImageResponse(post: CollectionEntry<'posts'>): Promise<Response> {
     const title = post.data.title;
     const date = new Date(post.data.date).toISOString().slice(0, 10);
     const tags: string[] = (post.data.tags || []).slice(0, 3);
@@ -238,7 +236,7 @@ export const GET: APIRoute = async ({ params }) => {
             style: {
                 fontSize: '23px',
                 color: C.primary,
-                border: `1.5px solid ${C.border}`,
+                border: `2px solid ${C.border}`,
                 borderRadius: '4px',
                 padding: '7px 16px',
                 backgroundColor: C.bgCard,
@@ -257,6 +255,7 @@ export const GET: APIRoute = async ({ params }) => {
                     height: '100%',
                     backgroundColor: C.bg,
                     fontFamily: 'Noto Sans JP',
+                    boxSizing: 'border-box',
                     padding: '28px',
                 },
                 children: [
@@ -272,6 +271,7 @@ export const GET: APIRoute = async ({ params }) => {
                                 height: '100%',
                                 border: `2px solid ${C.border}`,
                                 borderRadius: '8px',
+                                boxSizing: 'border-box',
                                 padding: '48px 56px',
                                 position: 'relative',
                                 overflow: 'hidden',
@@ -409,4 +409,19 @@ export const GET: APIRoute = async ({ params }) => {
             'Cache-Control': 'public, max-age=86400, s-maxage=86400',
         },
     });
+}
+
+export const GET: APIRoute = async ({ params }) => {
+    const { slug } = params;
+    if (!slug) return new Response('Not Found', { status: 404 });
+
+    const posts = await getPublishedPosts();
+    const post = posts.find((p) => (p.data.slug || p.id) === slug);
+
+    if (!post) {
+        return new Response('Post Not Found', { status: 404 });
+    }
+
+    // 公開記事だけをキーにする。digest を含めるのは、開発中に記事を書き換えたとき画像へ反映するため
+    return getCached(`${slug}:${post.digest}`, () => createImageResponse(post));
 };

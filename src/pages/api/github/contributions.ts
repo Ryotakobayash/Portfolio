@@ -1,8 +1,11 @@
 import type { APIRoute } from 'astro';
 import { GITHUB_TOKEN } from 'astro:env/server';
+import { createResponseCache } from '../../../utils/responseCache';
 
 const GITHUB_GRAPHQL_URL = 'https://api.github.com/graphql';
 const GITHUB_USERNAME = 'Ryotakobayash';
+
+const getCached = createResponseCache();
 
 interface ContributionDay {
     date: string;
@@ -33,7 +36,7 @@ interface GraphQLResponse {
  * GITHUB_TOKEN が設定されていればGraphQL（正確なデータ）を使用、
  * なければREST API（公開イベントベース、概算）にフォールバック。
  */
-export const GET: APIRoute = async () => {
+async function createContributionsResponse(): Promise<Response> {
     const token = GITHUB_TOKEN;
 
     if (token) {
@@ -41,7 +44,9 @@ export const GET: APIRoute = async () => {
     } else {
         return await fetchWithRestAPI();
     }
-};
+}
+
+export const GET: APIRoute = () => getCached('contributions', createContributionsResponse);
 
 /**
  * GraphQL API経由で正確なコントリビューションデータを取得（認証必須）

@@ -6,8 +6,11 @@ import {
     isGA4Configured,
     createAnalyticsClient,
 } from '../../../utils/ga4';
+import { createResponseCache } from '../../../utils/responseCache';
 
 export const prerender = false;
+
+const getCached = createResponseCache();
 
 interface MonthlyPV {
     month: string;
@@ -32,7 +35,7 @@ function generateDemoData(): MonthlyPV[] {
 /**
  * 過去約180日の月別PVデータを取得する。
  */
-export const GET: APIRoute = async () => {
+async function createTimelineResponse(): Promise<Response> {
     if (!isGA4Configured()) {
         return Response.json(
             { data: generateDemoData(), source: 'dummy', periodDays: PERIOD_DAYS },
@@ -69,4 +72,6 @@ export const GET: APIRoute = async () => {
             { headers: { 'Cache-Control': GA4_DEGRADED_CACHE_CONTROL } },
         );
     }
-};
+}
+
+export const GET: APIRoute = () => getCached('timeline', createTimelineResponse);
