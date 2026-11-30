@@ -69,7 +69,7 @@ AIエージェントはタスク着手時にまずこのテーブルを走査し
 | [`TASK-034`](#task-034) | talks・スライドのa11y修正と読み上げ内容の確認手段 | P1 | `DONE` | `src/pages/talks.astro`, `src/pages/slides/[slug].astro`, `src/components/slides/`, `scripts/` |
 | [`TASK-035`](#task-035) | スライド画面で読み上げ内容をプレビューする機能 | P1 | `DONE` | `src/pages/slides/[slug].astro`, `src/components/slides/srPreview.ts` |
 | [`TASK-036`](#task-036) | 既知の脆弱性がある依存パッケージの更新 | P0 | `DONE` | `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `scripts/csp-headers.mjs`, `src/pages/og/[slug].png.ts` |
-| [`TASK-037`](#task-037) | APIとOGP画像のサーバー側キャッシュ（CDNキャッシュ回避への対策） | P1 | `IN_PROGRESS` | `src/utils/responseCache.ts`, `src/pages/api/`, `src/pages/og/[slug].png.ts` |
+| [`TASK-037`](#task-037) | APIとOGP画像のサーバー側キャッシュ（CDNキャッシュ回避への対策） | P1 | `DONE` | `src/utils/responseCache.ts`, `src/pages/api/`, `src/pages/og/[slug].png.ts` |
 
 ---
 
@@ -128,16 +128,17 @@ AIエージェントはタスク着手時にまずこのテーブルを走査し
 ---
 
 ### [TASK-037] APIとOGP画像のサーバー側キャッシュ（CDNキャッシュ回避への対策）
-- Status: `IN_PROGRESS`
+- Status: `DONE`
+- Completed: 2026-11-30
 - Priority: P1
 - Target Files: `src/utils/responseCache.ts`, `src/pages/api/`, `src/pages/og/[slug].png.ts`
 - Verification Command: `pnpm test:unit && pnpm build && pnpm test`
 - User Context: URL のクエリを変えると CDN キャッシュを外れ、毎回 GA4・GitHub への問い合わせや画像生成が走る。アプリ層のレート制限は見送り方針のままとし、同じ結果を関数インスタンス内で使い回して負荷を抑える。
 - Specifications:
-  - [ ] レスポンスを `s-maxage` と同じ期間メモリに保持し、同時リクエストの処理を1回にまとめる
-  - [ ] キャッシュのキーにクエリなどの任意の入力を使わず、件数を公開記事の数に抑える
+  - [x] レスポンスを `s-maxage` と同じ期間メモリに保持し、同時リクエストの処理を1回にまとめる
+  - [x] キャッシュのキーにクエリなどの任意の入力を使わず、件数を公開記事の数に抑える
 - Acceptance Criteria:
-  - [ ] クエリを変えて連続で呼んでも、同じインスタンスでは外部APIの呼び出しや画像生成が1回で済むこと
+  - [x] クエリを変えて連続で呼んでも、同じインスタンスでは外部APIの呼び出しや画像生成が1回で済むこと
 
 ---
 

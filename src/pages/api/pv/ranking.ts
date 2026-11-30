@@ -8,15 +8,18 @@ import {
     isGA4Configured,
     createAnalyticsClient,
 } from '../../../utils/ga4';
+import { createResponseCache } from '../../../utils/responseCache';
 
 export const prerender = false;
+
+const getCached = createResponseCache();
 
 const PERIOD_DAYS = 30;
 
 /**
  * 公開記事の過去30日PVを取得し、上位5件を返す。
  */
-export const GET: APIRoute = async () => {
+async function createRankingResponse(): Promise<Response> {
     const publishedPosts = await getPublishedPosts();
     const validPathPrefixes = publishedPosts.map((post) => `/posts/${post.data.slug || post.id}`);
 
@@ -103,4 +106,6 @@ export const GET: APIRoute = async () => {
             { headers: { 'Cache-Control': GA4_DEGRADED_CACHE_CONTROL } },
         );
     }
-};
+}
+
+export const GET: APIRoute = () => getCached('ranking', createRankingResponse);

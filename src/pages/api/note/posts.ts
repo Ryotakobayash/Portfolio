@@ -1,9 +1,12 @@
 import type { APIRoute } from 'astro';
 import { getAllExternalPosts } from '../../../utils/externalPosts';
+import { createResponseCache } from '../../../utils/responseCache';
 
 export const prerender = false;
 
-export const GET: APIRoute = async () => {
+const getCached = createResponseCache();
+
+async function createPostsResponse(): Promise<Response> {
     try {
         const posts = await getAllExternalPosts();
         return new Response(JSON.stringify({ posts, source: 'note-rss' }), {
@@ -20,4 +23,6 @@ export const GET: APIRoute = async () => {
             },
         });
     }
-};
+}
+
+export const GET: APIRoute = () => getCached('posts', createPostsResponse);

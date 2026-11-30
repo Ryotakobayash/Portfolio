@@ -1,11 +1,15 @@
 import type { APIRoute } from 'astro';
+import type { CollectionEntry } from 'astro:content';
 import { readFile } from 'node:fs/promises';
 import { getPublishedPosts } from '../../utils/posts';
+import { createResponseCache } from '../../utils/responseCache';
 import { SITE_NAME_UPPER } from '../../consts';
 import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
 
 // SSRモードで動作させるため、getStaticPathsはエクスポートしない
+
+const getCached = createResponseCache();
 
 // ライトテーマ(global.css)の計器盤パレット
 const C = {
@@ -140,17 +144,7 @@ function dotGrid(cols: number, rows: number, dotSize: number, gap: number, color
     };
 }
 
-export const GET: APIRoute = async ({ params }) => {
-    const { slug } = params;
-    if (!slug) return new Response('Not Found', { status: 404 });
-
-    const posts = await getPublishedPosts();
-    const post = posts.find((p) => (p.data.slug || p.id) === slug);
-
-    if (!post) {
-        return new Response('Post Not Found', { status: 404 });
-    }
-
+async function createImageResponse(post: CollectionEntry<'posts'>): Promise<Response> {
     const title = post.data.title;
     const date = new Date(post.data.date).toISOString().slice(0, 10);
     const tags: string[] = (post.data.tags || []).slice(0, 3);
@@ -415,4 +409,19 @@ export const GET: APIRoute = async ({ params }) => {
             'Cache-Control': 'public, max-age=86400, s-maxage=86400',
         },
     });
+}
+
+export const GET: APIRoute = async ({ params }) => {
+    const { slug } = params;
+    if (!slug) return new Response('Not Found', { status: 404 });
+
+    const posts = await getPublishedPosts();
+    const post = posts.find((p) => (p.data.slug || p.id) === slug);
+
+    if (!post) {
+        return new Response('Post Not Found', { status: 404 });
+    }
+
+    // 公開記事だけをキーにする。digest を含めるのは、開発中に記事を書き換えたとき画像へ反映するため
+    return getCached(`${slug}:${post.digest}`, () => createImageResponse(post));
 };

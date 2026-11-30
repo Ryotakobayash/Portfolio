@@ -7,15 +7,18 @@ import {
     isGA4Configured,
     createAnalyticsClient,
 } from '../../../utils/ga4';
+import { createResponseCache } from '../../../utils/responseCache';
 
 export const prerender = false;
+
+const getCached = createResponseCache();
 
 const PERIOD_DAYS = 365;
 
 /**
  * 公開記事の過去365日PVを一括取得し、slugごとのマッピングを返す。
  */
-export const GET: APIRoute = async () => {
+async function createTreemapResponse(): Promise<Response> {
     if (!isGA4Configured()) {
         return Response.json(
             {
@@ -90,4 +93,6 @@ export const GET: APIRoute = async () => {
             { headers: { 'Cache-Control': GA4_DEGRADED_CACHE_CONTROL } },
         );
     }
-};
+}
+
+export const GET: APIRoute = () => getCached('treemap', createTreemapResponse);

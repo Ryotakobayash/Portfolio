@@ -7,8 +7,11 @@ import {
     isGA4Configured,
     createAnalyticsClient,
 } from '../../../utils/ga4';
+import { createResponseCache } from '../../../utils/responseCache';
 
 export const prerender = false;
+
+const getCached = createResponseCache();
 
 const PERIOD_DAYS = 30;
 const SLUG_MAX_LENGTH = 200;
@@ -27,18 +30,7 @@ function dummyCount(slug: string): number {
     return Math.abs(hash % 500) + 50;
 }
 
-export const GET: APIRoute = async ({ params }) => {
-    const { slug } = params;
-    if (!slug || !isValidSlug(slug)) {
-        return Response.json({ error: 'Invalid slug' }, { status: 400 });
-    }
-
-    const publishedPosts = await getPublishedPosts();
-    const isPublished = publishedPosts.some((post) => (post.data.slug || post.id) === slug);
-    if (!isPublished) {
-        return Response.json({ error: 'Post not found' }, { status: 404 });
-    }
-
+async function createSlugResponse(slug: string): Promise<Response> {
     if (!isGA4Configured()) {
         return Response.json(
             { slug, count: dummyCount(slug), source: 'dummy', periodDays: PERIOD_DAYS },
@@ -82,4 +74,20 @@ export const GET: APIRoute = async ({ params }) => {
             { headers: { 'Cache-Control': GA4_DEGRADED_CACHE_CONTROL } },
         );
     }
+}
+
+export const GET: APIRoute = async ({ params }) => {
+    const { slug } = params;
+    if (!slug || !isValidSlug(slug)) {
+        return Response.json({ error: 'Invalid slug' }, { status: 400 });
+    }
+
+    const publishedPosts = await getPublishedPosts();
+    const isPublished = publishedPosts.some((post) => (post.data.slug || post.id) === slug);
+    if (!isPublished) {
+        return Response.json({ error: 'Post not found' }, { status: 404 });
+    }
+
+    // 公開記事だと確認した slug だけをキーにして、保持する件数を記事数までに抑える
+    return getCached(slug, () => createSlugResponse(slug));
 };
