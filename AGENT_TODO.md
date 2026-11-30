@@ -70,6 +70,7 @@ AIエージェントはタスク着手時にまずこのテーブルを走査し
 | [`TASK-035`](#task-035) | スライド画面で読み上げ内容をプレビューする機能 | P1 | `DONE` | `src/pages/slides/[slug].astro`, `src/components/slides/srPreview.ts` |
 | [`TASK-036`](#task-036) | 既知の脆弱性がある依存パッケージの更新 | P0 | `DONE` | `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `scripts/csp-headers.mjs`, `src/pages/og/[slug].png.ts` |
 | [`TASK-037`](#task-037) | APIとOGP画像のサーバー側キャッシュ（CDNキャッシュ回避への対策） | P1 | `DONE` | `src/utils/responseCache.ts`, `src/pages/api/`, `src/pages/og/[slug].png.ts` |
+| [`TASK-038`](#task-038) | GA4の応答遅延への対策と計測ログの追加 | P1 | `DONE` | `src/utils/ga4Runner.ts`, `src/utils/ga4.ts`, `src/utils/responseCache.ts`, `src/pages/api/pv/` |
 
 ---
 
@@ -109,6 +110,24 @@ AIエージェントはタスク着手時にまずこのテーブルを走査し
 ---
 
 ## 🚀 Active Tasks
+
+### [TASK-038] GA4の応答遅延への対策と計測ログの追加
+- Status: `DONE`
+- Completed: 2026-11-30
+- Priority: P1
+- Target Files: `src/utils/ga4Runner.ts`, `src/utils/ga4.ts`, `src/utils/responseCache.ts`, `src/pages/api/pv/`
+- Verification Command: `pnpm test:unit && pnpm build && pnpm test`
+- User Context: 本番の GA4 API で、12〜18秒の遅延と30秒のタイムアウトが断続的に起きた。どの処理が遅いかは未特定のため、利用者の待ち時間を抑えながら、原因を調べられるログを残す。
+- Specifications:
+  - [x] GA4 への接続と認証を関数インスタンス内で使い回し、失敗した接続は捨てる
+  - [x] 接続・認証・問い合わせ全体の待ち時間を8秒に制限する
+  - [x] 取得に失敗したら24時間以内の前回データを返し、なければ取得できなかったことを示す応答を返す
+  - [x] 処理ごとの時間を `ga4_report` イベントとして記録し、トークンや問い合わせの内容は含めない
+- Acceptance Criteria:
+  - [x] 認証が止まっても約8秒で応答し、次の取得では新しい接続を使うこと
+- Follow-up: デプロイ後に遅延が起きたら、Vercel のログで `ga4_report` を検索し、`stageMs` と `failedStage` から原因を調べる
+
+---
 
 ### [TASK-036] 既知の脆弱性がある依存パッケージの更新
 - Status: `DONE`

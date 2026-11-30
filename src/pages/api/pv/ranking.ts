@@ -6,7 +6,7 @@ import {
     GA4_CACHE_CONTROL,
     GA4_DEGRADED_CACHE_CONTROL,
     isGA4Configured,
-    createAnalyticsClient,
+    runGA4Report,
 } from '../../../utils/ga4';
 import { createResponseCache } from '../../../utils/responseCache';
 
@@ -51,8 +51,7 @@ async function createRankingResponse(): Promise<Response> {
     }
 
     try {
-        const analytics = await createAnalyticsClient();
-        const [response] = await analytics.runReport({
+        const response = await runGA4Report('ranking', {
             property: `properties/${GA4_PROPERTY_ID}`,
             dateRanges: [{ startDate: `${PERIOD_DAYS - 1}daysAgo`, endDate: 'today' }],
             dimensions: [{ name: 'pagePath' }, { name: 'pageTitle' }],
@@ -101,11 +100,16 @@ async function createRankingResponse(): Promise<Response> {
         );
     } catch (error) {
         console.error('GA4 ranking API Error:', error instanceof Error ? error.message : 'unknown');
-        return Response.json(
-            { ranking: [], source: 'fallback', periodDays: PERIOD_DAYS },
-            { headers: { 'Cache-Control': GA4_DEGRADED_CACHE_CONTROL } },
-        );
+        throw error; // 前回のデータか、取得できなかったことを示す応答に切り替える
     }
 }
 
-export const GET: APIRoute = () => getCached('ranking', createRankingResponse);
+function createRankingFallback(): Response {
+    return Response.json(
+        { ranking: [], source: 'fallback', periodDays: PERIOD_DAYS },
+        { headers: { 'Cache-Control': GA4_DEGRADED_CACHE_CONTROL } },
+    );
+}
+
+export const GET: APIRoute = () =>
+    getCached('ranking', createRankingResponse, createRankingFallback);
