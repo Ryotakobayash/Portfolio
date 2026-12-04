@@ -4,8 +4,8 @@ import { themeColors } from '../../src/styles/generated/theme-colors.ts';
 
 // Terrazzo の a11y/min-contrast は resolver の既定 context（dark）しか検査しないため、
 // 全テーマのコントラスト比はここで確認する。
-const TEXT = ['text', 'text-secondary', 'text-muted', 'primary', 'accent-2', 'hatena', 'accent-3'] as const;
-const BACKGROUNDS = ['bg', 'bg-secondary'] as const;
+const TEXT = ['text', 'text-secondary', 'text-muted', 'primary', 'accent', 'accent-2', 'hatena', 'accent-3'] as const;
+const BACKGROUNDS = ['bg', 'bg-secondary', 'bg-card'] as const;
 
 function luminance(hex: string): number {
     const [r, g, b] = [1, 3, 5].map((i) => {
@@ -33,10 +33,4 @@ for (const [theme, colors] of Object.entries(themeColors)) {
             });
         }
     }
-    // accent のダークは 3.79:1 で、本文サイズの基準（4.5:1）に届かない。
-    // 今は大きな文字の基準（3:1）だけを確認する（経緯は docs/research/dtcg-resolver-trial.md）
-    test(`${theme}: accent / bg が 3:1 を満たす`, () => {
-        const ratio = contrast(colors.accent, colors.bg);
-        assert.ok(ratio >= 3, `コントラスト比 ${ratio.toFixed(2)}`);
-    });
 }

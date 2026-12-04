@@ -61,8 +61,8 @@
     "accent": {
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.8, 0.2667, 0.2667],
-        "hex": "#cc4444"
+        "components": [0.8392, 0.4078, 0.4078],
+        "hex": "#d66868"
       },
       "$description": "暗い赤"
     },

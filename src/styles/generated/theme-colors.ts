@@ -1,7 +1,7 @@
 // tokens/ から自動生成（pnpm tokens:build）。直接編集しない
 export const themeColors = {
     "dark": {
-        "accent": "#cc4444",
+        "accent": "#d66868",
         "accent-2": "#c99040",
         "accent-3": "#d17855",
         "bg": "#181818",
