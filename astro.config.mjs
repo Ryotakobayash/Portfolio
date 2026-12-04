@@ -87,17 +87,28 @@ export default defineConfig({
       // 画像・CSS などは Vite の既定（undefined）のまま。
       assetsInlineLimit: (filePath) => (/\.(m?js|ts)$/.test(filePath) ? false : undefined),
     },
-    // 開発時にR3F・Drei・Threeを別chunkへ分割せず、Canvasコンテキストを共有する
+    // 開発時にブラウザで使う依存を起動時にまとめて事前バンドルする。
+    // - R3F・Drei・Three を別 chunk へ分割せず、Canvas コンテキストを共有する
+    // - ページを開いてから新しい依存が見つかると Vite が事前バンドルを作り直し、
+    //   読み込み途中のモジュールが 504 (Outdated Optimize Dep) になって island のハイドレーションが失敗する。
+    //   動的 import や ClientRouter の仮想モジュールのように、起動時に見つからない依存もここに書く
     optimizeDeps: {
       include: [
         '@react-three/fiber',
         '@react-three/drei',
         'three',
+        'three/addons/loaders/OBJLoader.js',
         'highcharts',
         'highcharts-react-official',
+        'highcharts/modules/accessibility',
         'highcharts/modules/networkgraph',
         'highcharts/modules/heatmap',
         'highcharts/modules/treemap',
+        'fuse.js',
+        'astro/virtual-modules/transitions-router.js',
+        'astro/virtual-modules/transitions-types.js',
+        'astro/virtual-modules/transitions-events.js',
+        'astro/virtual-modules/transitions-swap-functions.js',
       ],
     },
   },

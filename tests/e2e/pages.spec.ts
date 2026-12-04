@@ -53,6 +53,8 @@ test('記事一覧のタグ絞り込みで件数が減る', async ({ page }) => 
     await expect(cards.first()).toBeVisible();
     const before = await cards.count();
 
+    // 検索 UI は client:idle なので、ハイドレーションが終わる（ssr 属性が外れる）まで待ってから押す
+    await expect(page.locator('astro-island[component-url*="PostSearch"]')).not.toHaveAttribute('ssr');
     await page.locator('fieldset button[aria-pressed]').first().click();
     await expect(page.locator('fieldset button[aria-pressed="true"]')).toHaveCount(1);
     await expect.poll(() => cards.count()).toBeLessThanOrEqual(before);
