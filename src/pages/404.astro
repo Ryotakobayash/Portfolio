@@ -69,6 +69,18 @@ import TextureFrame from '../components/textures/TextureFrame';
     padding: 2rem;
   }
 
+  /*
+   * 文字の真後ろだけ背景色でふんわり覆い、テクスチャと文字が重ならないようにする。
+   * 文字ブロックの大きさに合わせて広がり、外側に向かってテクスチャが現れる。
+   */
+  .not-found::before {
+    content: '';
+    position: absolute;
+    inset: -20% -25%;
+    z-index: -1;
+    background: radial-gradient(closest-side, var(--color-bg) 62%, transparent);
+  }
+
   .not-found__code {
     font-size: clamp(4rem, 15vw, 8rem);
     font-weight: 900;
