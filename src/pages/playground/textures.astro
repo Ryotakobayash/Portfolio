@@ -1,0 +1,134 @@
+---
+export const prerender = true;
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE_NAME } from '../../consts';
+import TextureFrame, { type TextureName } from '../../components/textures/TextureFrame';
+
+// textures.dev の無料テクスチャ（MIT）を試す実験ページ
+const textures: { name: TextureName; label: string; description: string }[] = [
+  { name: 'settle', label: 'Settle', description: '20 列の細いバー。ポインターに向かって列ごとに寄り集まる。' },
+  { name: 'beam', label: 'Beam', description: '細い線の並び。ポインターの下の線が太い帯になり、左右に道をあける。' },
+  { name: 'cells', label: 'Cells', description: 'マス目の中の小さな四角。ポインターの周りだけドーム状にふくらむ。' },
+  { name: 'warp', label: 'Warp', description: '小さなタイルの格子。ポインターの近くで列と行が伸び縮みする。' },
+];
+---
+
+<BaseLayout
+  title={`Textures | ${SITE_NAME}`}
+  description="textures.dev のホバーで動くテクスチャを試す実験ページ"
+>
+  <div class="textures-page">
+    <header class="textures-header">
+      <h1 class="page-title">Textures</h1>
+      <p class="textures-lead">
+        <a href="https://textures.dev/" target="_blank" rel="noopener noreferrer">textures.dev<span class="sr-only">（新しいタブで開きます）</span></a>
+        の無料テクスチャ（MIT）を並べた実験ページです。マウスを乗せると動きます。タッチ端末では自動で動き、「視差効果を減らす」設定では動きを省きます。
+      </p>
+    </header>
+
+    <h2 class="section-divider"><span class="section-divider__label">Panels</span></h2>
+    <ul class="texture-grid">
+      {textures.map((t) => (
+        <li class="texture-item">
+          <div class="texture-host">
+            <TextureFrame client:visible texture={t.name} />
+          </div>
+          <h3 class="texture-name">{t.label}</h3>
+          <p class="texture-description">{t.description}</p>
+        </li>
+      ))}
+    </ul>
+
+    <h2 class="section-divider"><span class="section-divider__label">As thumbnails</span></h2>
+    <p class="textures-note">
+      サムネイル画像がない記事の代わりに使った場合の見本です（記事一覧のカードと同じスタイル）。
+    </p>
+    <div class="mock-cards">
+      {textures.map((t) => (
+        <div class="post-card">
+          <div class="post-card-thumbnail-wrapper">
+            <TextureFrame client:visible texture={t.name} ink="var(--color-accent)" field="var(--color-bg-secondary)" />
+          </div>
+          <div class="post-card-content">
+            <p class="mock-date">2026-12-06</p>
+            <p class="mock-title">サムネイルのない記事の見本（{t.label}）</p>
+            <p class="mock-excerpt">本文の冒頭がここに 2 行まで入ります。</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .textures-page {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  .textures-header {
+    margin-bottom: var(--spacing-xl);
+  }
+
+  .textures-lead,
+  .textures-note {
+    color: var(--color-text-secondary);
+    font-size: 0.9rem;
+    margin-top: var(--spacing-sm);
+  }
+
+  .texture-grid {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+    gap: var(--spacing-xl);
+    margin-bottom: var(--spacing-2xl);
+  }
+
+  /* テクスチャ側には大きさを付けず、host で決める */
+  .texture-host {
+    position: relative;
+    aspect-ratio: 732 / 516;
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+  }
+
+  .texture-name {
+    font-size: 1rem;
+    margin-top: var(--spacing-md);
+  }
+
+  .texture-description {
+    color: var(--color-text-secondary);
+    font-size: 0.85rem;
+    margin-top: var(--spacing-xs);
+  }
+
+  .mock-cards {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+    margin-top: var(--spacing-lg);
+  }
+
+  .mock-date {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    color: var(--color-text-muted);
+    margin-bottom: var(--spacing-sm);
+  }
+
+  .mock-title {
+    font-weight: bold;
+    font-size: 1.1rem;
+    margin-bottom: var(--spacing-sm);
+  }
+
+  .mock-excerpt {
+    color: var(--color-text-secondary);
+    font-size: 0.875rem;
+  }
+</style>
