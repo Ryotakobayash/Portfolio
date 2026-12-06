@@ -4,34 +4,67 @@ export const prerender = true;
 
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE_NAME } from '../consts';
+import TextureFrame from '../components/textures/TextureFrame';
 ---
 
 <BaseLayout title={`500 — System Failure | ${SITE_NAME}`} description="A server-side error occurred.">
-  <div class="not-found">
-    <div class="morse">█▓▒░▒▓█▓▒░▒▓█▓▒░▒▓█▓▒░▒▓█▓▒░</div>
+  <div class="not-found-container">
+    <!-- textures.dev の Beam。マウスの下の線が太い帯になる（/playground/textures で比較可） -->
+    <div class="not-found-bg">
+      <TextureFrame
+        client:load
+        texture="beam"
+        ink="color-mix(in srgb, var(--color-accent) 22%, transparent)"
+        field="transparent"
+      />
+    </div>
 
-    <div class="not-found__code">500</div>
+    <div class="not-found">
+      <div class="morse">█▓▒░▒▓█▓▒░▒▓█▓▒░▒▓█▓▒░▒▓█▓▒░</div>
 
-    <div class="not-found__label">SYSTEM FAILURE</div>
+      <div class="not-found__code">500</div>
 
-    <p class="not-found__message">
-      Our telemetry systems are reporting a critical internal error.
-      Please stand by while we attempt to re-establish stable operations.
-    </p>
+      <div class="not-found__label">SYSTEM FAILURE</div>
 
-    <a href="/" class="link-arrow not-found__link">← Return to Base</a>
+      <p class="not-found__message">
+        Our telemetry systems are reporting a critical internal error.
+        Please stand by while we attempt to re-establish stable operations.
+      </p>
 
-    <div class="morse">░▒▓█▓▒░▒▓█▓▒░▒▓█▓▒░▒▓█▓▒░▒▓█</div>
+      <a href="/" class="link-arrow not-found__link">← Return to Base</a>
+
+      <div class="morse">░▒▓█▓▒░▒▓█▓▒░▒▓█▓▒░▒▓█▓▒░▒▓█</div>
+    </div>
   </div>
 </BaseLayout>
 
 <style>
+  .not-found-container {
+    position: relative;
+    width: 100%;
+    min-height: calc(100vh - var(--header-height, 60px) - 120px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  /* テクスチャは全面に敷き、ポインター操作も受け取る */
+  .not-found-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  /* 文字の層はポインター操作を素通りさせ、下のテクスチャを動かせるようにする */
   .not-found {
+    position: relative;
+    z-index: 1;
+    pointer-events: none;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    min-height: 60vh;
     gap: 1.5rem;
     text-align: center;
     padding: 2rem;
@@ -73,6 +106,7 @@ import { SITE_NAME } from '../consts';
   }
 
   .not-found__link {
+    pointer-events: auto;
     font-size: 0.85rem;
     font-weight: 600;
     letter-spacing: 0.08em;

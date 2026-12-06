@@ -4,13 +4,19 @@ export const prerender = true;
 
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE_NAME } from '../consts';
-import AsciiBackground from '../components/AsciiBackground';
+import TextureFrame from '../components/textures/TextureFrame';
 ---
 
 <BaseLayout title={`404 — Page Not Found | ${SITE_NAME}`} description="The page you are looking for could not be found.">
   <div class="not-found-container">
-    <div class="not-found-bg" aria-hidden="true">
-      <AsciiBackground client:load scale={0.08} speed={0.35} />
+    <!-- textures.dev の Warp。マウスを乗せると格子が歪む（/playground/textures で比較可） -->
+    <div class="not-found-bg">
+      <TextureFrame
+        client:load
+        texture="warp"
+        ink="color-mix(in srgb, var(--color-text) 16%, transparent)"
+        field="transparent"
+      />
     </div>
 
     <div class="not-found">
@@ -42,34 +48,18 @@ import AsciiBackground from '../components/AsciiBackground';
     overflow: hidden;
   }
 
+  /* テクスチャは全面に敷き、ポインター操作も受け取る */
   .not-found-bg {
     position: absolute;
     inset: 0;
     z-index: 0;
-    pointer-events: none;
-    --bg-ascii-opacity: 0.24;
-    opacity: var(--bg-ascii-opacity);
-    animation: bg-signal-flicker 6s infinite;
-    mix-blend-mode: screen;
   }
 
-  :global([data-theme="light"]) .not-found-bg {
-    --bg-ascii-opacity: 0.14;
-    mix-blend-mode: multiply;
-  }
-
-  @keyframes bg-signal-flicker {
-    0%, 94%, 100% { opacity: var(--bg-ascii-opacity); }
-    95%           { opacity: calc(var(--bg-ascii-opacity) * 0.15); }
-    96%           { opacity: calc(var(--bg-ascii-opacity) * 1.6); }
-    97%           { opacity: calc(var(--bg-ascii-opacity) * 0.05); }
-    98%           { opacity: calc(var(--bg-ascii-opacity) * 1.3); }
-    99%           { opacity: calc(var(--bg-ascii-opacity) * 0.4); }
-  }
-
+  /* 文字の層はポインター操作を素通りさせ、下のテクスチャを動かせるようにする */
   .not-found {
     position: relative;
     z-index: 1;
+    pointer-events: none;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -115,6 +105,7 @@ import AsciiBackground from '../components/AsciiBackground';
   }
 
   .not-found__link {
+    pointer-events: auto;
     font-size: 0.85rem;
     font-weight: 600;
     letter-spacing: 0.08em;
@@ -127,11 +118,6 @@ import AsciiBackground from '../components/AsciiBackground';
   }
 
   @media (max-width: 600px) {
-    .not-found-bg {
-      transform: scale(0.8);
-      transform-origin: center center;
-    }
-
     .not-found {
       padding: 1rem;
       gap: 1.25rem;
