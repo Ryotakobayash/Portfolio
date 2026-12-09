@@ -88,10 +88,12 @@ async function* walkHtml(dir) {
 /** HTML からインラインスクリプトの本文を取り出す（src 属性つき・データブロックは除く） */
 function inlineScripts(html) {
     const scripts = [];
-    for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+    // 属性値の中の > で開始タグが切れないよう、引用符で囲まれた値はまとめて読む
+    for (const match of html.matchAll(/<script\b((?:[^>"']|"[^"]*"|'[^']*')*)>([\s\S]*?)<\/script>/gi)) {
         const [, attrs, body] = match;
-        if (/\bsrc\s*=/i.test(attrs)) continue;
-        const type = attrs.match(/\btype\s*=\s*["']?([^"'\s>]+)/i)?.[1];
+        // data-src= や data-type= に一致しないよう、属性名の直前が空白であることを条件にする
+        if (/(?:^|\s)src\s*=/i.test(attrs)) continue;
+        const type = attrs.match(/(?:^|\s)type\s*=\s*["']?([^"'\s>]+)/i)?.[1];
         if (type && NON_EXECUTABLE_TYPE.test(type)) continue;
         if (body.length === 0) continue;
         scripts.push(body);
