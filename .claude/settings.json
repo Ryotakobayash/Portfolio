@@ -31,5 +31,8 @@
         ]
       }
     ]
+  },
+  "enabledPlugins": {
+    "pstack@pstack-kobaryo": true
   }
 }
