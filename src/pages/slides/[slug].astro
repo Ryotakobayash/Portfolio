@@ -159,6 +159,12 @@ const mode = Astro.url.searchParams.get('mode') === 'present' ? 'present' : 'aud
     background: var(--color-bg);
   }
 
+  /* <Slide> の外に書いた下書きメモなどがコンテナ直下に流れ込むと、
+     その分だけ高さが伸びて 16:9 が崩れる。スライド以外は表示しない */
+  .slides-container > :global(:not([data-slide])) {
+    display: none;
+  }
+
   /* View Transition target — only applied to the active slide */
   :global([data-slide].is-active) {
     view-transition-name: slide-content;
