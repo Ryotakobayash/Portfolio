@@ -72,6 +72,7 @@ AIエージェントはタスク着手時にまずこのテーブルを走査し
 | [`TASK-037`](#task-037) | APIとOGP画像のサーバー側キャッシュ（CDNキャッシュ回避への対策） | P1 | `DONE` | `src/utils/responseCache.ts`, `src/pages/api/`, `src/pages/og/[slug].png.ts` |
 | [`TASK-038`](#task-038) | GA4の応答遅延への対策と計測ログの追加 | P1 | `DONE` | `src/utils/ga4Runner.ts`, `src/utils/ga4.ts`, `src/utils/responseCache.ts`, `src/pages/api/pv/` |
 | [`TASK-039`](#task-039) | 色トークンの DTCG Resolver 化（Terrazzo） | P2 | `DONE` | `tokens/`, `terrazzo.config.mjs`, `src/styles/`, `src/pages/og/[slug].png.ts` |
+| [`TASK-040`](#task-040) | 執筆中スライドの500エラー修正 | P0 | `DONE` | `src/content/talks/2026-12-23-year-of-thinking-about-value.mdx` |
 
 ---
 
@@ -111,6 +112,18 @@ AIエージェントはタスク着手時にまずこのテーブルを走査し
 ---
 
 ## 🚀 Active Tasks
+
+### [TASK-040] 執筆中スライドの500エラー修正
+- Status: `DONE`
+- Completed: 2026-12-22
+- Priority: P0
+- Target Files: `src/content/talks/2026-12-23-year-of-thinking-about-value.mdx`
+- Verification Command: 対象スライドへのHTTPリクエスト
+- User Context: 執筆中のスライドで500エラーが発生した。スライドの修正は執筆中のため未コミット。
+- Acceptance Criteria:
+  - [x] スライドが正常に表示される。
+
+---
 
 ### [TASK-038] GA4の応答遅延への対策と計測ログの追加
 - Status: `DONE`
