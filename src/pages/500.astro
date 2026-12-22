@@ -4,6 +4,13 @@ export const prerender = true;
 
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE_NAME } from '../consts';
+
+interface Props {
+  error?: unknown;
+}
+
+const error = import.meta.env.DEV ? Astro.props.error : undefined;
+const errorDetails = error instanceof Error ? (error.stack ?? error.message) : error == null ? '' : String(error);
 ---
 
 <BaseLayout title={`500 — System Failure | ${SITE_NAME}`} description="A server-side error occurred.">
@@ -18,6 +25,14 @@ import { SITE_NAME } from '../consts';
       Our telemetry systems are reporting a critical internal error.
       Please stand by while we attempt to re-establish stable operations.
     </p>
+
+    {import.meta.env.DEV && (
+      <section class="error-details" aria-labelledby="error-details-title">
+        <h1 id="error-details-title">開発時のエラー詳細</h1>
+        <p>発生箇所を確認してください。詳細は開発サーバーのターミナルにも出力されます。</p>
+        {errorDetails ? <pre>{errorDetails}</pre> : <p>例外の詳細はありません。ターミナルを確認してください。</p>}
+      </section>
+    )}
 
     <a href="/" class="link-arrow not-found__link">← Return to Base</a>
 
@@ -76,6 +91,17 @@ import { SITE_NAME } from '../consts';
     font-size: 0.85rem;
     font-weight: 600;
     letter-spacing: 0.08em;
+  }
+
+  .error-details {
+    width: min(100%, 60rem);
+    text-align: left;
+  }
+
+  .error-details pre {
+    overflow: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
 
   /* morse クラスは global.css に定義済み */

@@ -73,6 +73,7 @@ AIエージェントはタスク着手時にまずこのテーブルを走査し
 | [`TASK-038`](#task-038) | GA4の応答遅延への対策と計測ログの追加 | P1 | `DONE` | `src/utils/ga4Runner.ts`, `src/utils/ga4.ts`, `src/utils/responseCache.ts`, `src/pages/api/pv/` |
 | [`TASK-039`](#task-039) | 色トークンの DTCG Resolver 化（Terrazzo） | P2 | `DONE` | `tokens/`, `terrazzo.config.mjs`, `src/styles/`, `src/pages/og/[slug].png.ts` |
 | [`TASK-040`](#task-040) | 執筆中スライドの500エラー修正 | P0 | `DONE` | `src/content/talks/2026-12-23-year-of-thinking-about-value.mdx` |
+| [`TASK-041`](#task-041) | 開発時の500エラー原因表示 | P1 | `DONE` | `src/pages/500.astro`, `tests/`, `README.md` |
 
 ---
 
@@ -112,6 +113,19 @@ AIエージェントはタスク着手時にまずこのテーブルを走査し
 ---
 
 ## 🚀 Active Tasks
+
+### [TASK-041] 開発時の500エラー原因表示
+- Status: `DONE`
+- Completed: 2026-12-22
+- Priority: P1
+- Target Files: `src/pages/500.astro`, `tests/`, `README.md`
+- Verification Command: 開発サーバーでの例外表示と本番ビルドの確認
+- User Context: ローカル開発時に500ページだけが表示され、原因がわかりにくい。
+- Acceptance Criteria:
+  - [x] 開発時の例外で原因や発生箇所を確認できる。
+  - [x] 本番の500ページに例外の詳細を表示しない。
+
+---
 
 ### [TASK-040] 執筆中スライドの500エラー修正
 - Status: `DONE`
