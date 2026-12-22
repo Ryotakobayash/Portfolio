@@ -18,8 +18,9 @@
     },
     "[mdx]": {
         "editor.inlineSuggest.enabled": false,
+        // スライド用スニペット（/sl-）の候補一覧を出すため other だけ on。単語候補は showWords: false で抑止
         "editor.quickSuggestions": {
-            "other": "off",
+            "other": "on",
             "comments": "off",
             "strings": "off"
         },
