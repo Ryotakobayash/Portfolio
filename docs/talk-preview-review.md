@@ -72,7 +72,10 @@ pnpm preview:deploy     # 手元のファイルから Preview Deployment を作�
 
 Preview Deployment は、初期設定では Vercel にログインしたプロジェクトメンバーしか開けない（Deployment Protection）。社外の人に見せるときは次のどちらかを使う。
 
-1. **共有リンク（おすすめ）**：プレビューを開き、Vercel ツールバーの Share からリンクを発行して渡す。リンクを知っている人だけが見られる。
+1. **共有リンク（おすすめ）**：リンクを発行して渡す。リンクを知っている人だけが見られる。
+   - このサイトは CSP で `vercel.live` を許可していないため、Vercel ツールバーが出ない。リンクはダッシュボードの Share から発行する。
+   - 固定 URL（`https://ryota5884-talk-review.vercel.app?_vercel_share=…`）で発行したリンクは、`pnpm preview:deploy` で再デプロイしたあとも使える（2026-12-22 に確認）。一度渡せば、レビュアーは同じリンクで最新版を見られる。
+   - 止めるときは Settings → Deployment Protection → Shareable Links から取り消す。Hobby プランでは共有リンクはアカウント全体で 1 つまで。
 2. **保護を外す**：Vercel の Settings → Deployment Protection でプレビューの保護を無効にする。URL を知っていれば誰でも見られるので、基本は 1 を使う。
 
 本番のドメインとは別に `preview.ryota5884.com` のような独自サブドメインをブランチに割り当てることもできるが、上の方法で足りているので設定していない。
