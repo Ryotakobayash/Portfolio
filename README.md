@@ -55,6 +55,34 @@ src/
 4. **公開ステータス**
    - 執筆中はFrontmatterを`draft: true`に設定します。未公開記事は明示的な指示なしにコミットしません。
 
+## 登壇スライドを公開前にレビューしてもらう
+
+`published: true`を付ける前のスライドを、本番サイトに載せずにVercelのPreview Deploymentで限定公開します。原稿はGitHubにpushしなくても公開できます。詳細は[docs/talk-preview-review.md](docs/talk-preview-review.md)を参照してください。
+
+1. **初回だけ**：Vercel CLIにログインし、このディレクトリを既存のプロジェクトにリンクします。
+
+   ```sh
+   pnpm dlx vercel login
+   pnpm dlx vercel link --yes --project portfolio
+   ```
+
+2. **デプロイ**：手元のファイルからPreview Deploymentを作ります。修正のたびに同じコマンドを実行します。コミットやpushは不要です。
+
+   ```sh
+   pnpm preview:deploy
+   ```
+
+   - 固定URL`https://ryota5884-talk-review.vercel.app`が、最新のデプロイを指すように付け替わります。
+   - 未公開スライドのURLを表示します。1件だけならクリップボードにもコピーします。
+   - `--prod`など本番に出すオプションを付けた場合や、`.vercelignore`が`.env`を除外していない場合は、デプロイせずに止まります。
+
+3. **レビュアーに渡す**：固定URLのままでは、Vercelにログインしたプロジェクトメンバーしか開けません。社外の人には共有リンクを渡します。
+   - Vercelのダッシュボードで最新のデプロイを開き、Shareから共有リンク（`https://ryota5884-talk-review.vercel.app?_vercel_share=…`）を発行します。サイトのCSPがVercelツールバーを読み込ませないため、プレビュー画面からは発行できません。
+   - 共有リンクは再デプロイ後も使えます。一度渡せば、レビュアーは同じリンクで最新版を見られます。
+   - 発表が終わったら、Settings → Deployment Protection → Shareable Linksからリンクを取り消します。Hobbyプランでは、共有リンクはアカウント全体で1つまでです。
+
+4. **公開**：レビューが終わったらfrontmatterに`published: true`を付けてmainにマージし、本番に公開します。
+
 ## AIエージェント / LLM協業開発ガイド
 
 このリポジトリは、利用するAIエージェントやLLMが変わっても同じ品質とルールで開発できるようにしています。
