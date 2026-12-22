@@ -42,7 +42,15 @@ pnpm dlx vercel link    # 初回だけ。既存の Vercel プロジェクトを�
 pnpm preview:deploy     # 手元のファイルから Preview Deployment を作り、URL を表示する
 ```
 
-`pnpm preview:deploy`（`scripts/preview-deploy.mjs`）は `vercel deploy` を呼ぶラッパーで、次の場合は何もせずに止まる。
+`pnpm preview:deploy`（`scripts/preview-deploy.mjs`）は `vercel deploy` を呼ぶラッパーで、デプロイ後に次のことをする。
+
+- 固定 URL `https://ryota5884-talk-review.vercel.app` を新しいデプロイに付け替える（`vercel alias set`）。レビュアーには固定 URL を一度渡せば、以後は再デプロイのたびに最新版が見える。別の名前にしたいときは環境変数 `PREVIEW_ALIAS` で上書きする。
+- 未公開スライド（`published: true` がないもの）の URL を表示する。1 件だけならクリップボードにコピーする。
+- 固定 URL もプレビュー扱いなので、Deployment Protection がかかる（未ログインだとリダイレクトされる。2026-12-22 に確認）。
+
+修正するたびに `pnpm preview:deploy` を実行するだけでよい。コミットや push は不要。
+
+次の場合は何もせずに止まる。
 
 - `--prod` や `--target production` など、本番に出すオプションが付いている
 - `.vercelignore` がない、または `.env` を除外していない

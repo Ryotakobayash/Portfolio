@@ -3,7 +3,12 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { findProductionArgs, ignoresEnvFiles } from '../../scripts/preview-deploy.mjs';
+import {
+    findProductionArgs,
+    ignoresEnvFiles,
+    parseDeploymentHost,
+    unpublishedSlugs,
+} from '../../scripts/preview-deploy.mjs';
 
 const SCRIPT = fileURLToPath(new URL('../../scripts/preview-deploy.mjs', import.meta.url));
 const VERCELIGNORE = fileURLToPath(new URL('../../.vercelignore', import.meta.url));
@@ -32,6 +37,33 @@ describe('ignoresEnvFiles', () => {
 
     test('リポジトリの .vercelignore は .env を除外している', () => {
         assert.equal(ignoresEnvFiles(readFileSync(VERCELIGNORE, 'utf8')), true);
+    });
+});
+
+describe('parseDeploymentHost', () => {
+    test('JSON の url からホスト名を取る', () => {
+        assert.equal(parseDeploymentHost('{"url":"https://portfolio-abc-team.vercel.app"}'), 'portfolio-abc-team.vercel.app');
+    });
+
+    test('url がなければ message から取る', () => {
+        const stdout = JSON.stringify({ message: 'Deployment portfolio-abc-team.vercel.app ready.' });
+        assert.equal(parseDeploymentHost(stdout), 'portfolio-abc-team.vercel.app');
+    });
+
+    test('JSON でなければ最初の vercel.app の URL を取る', () => {
+        assert.equal(parseDeploymentHost('https://portfolio-abc-team.vercel.app\n'), 'portfolio-abc-team.vercel.app');
+        assert.equal(parseDeploymentHost('no url'), null);
+    });
+});
+
+describe('unpublishedSlugs', () => {
+    test('published: true がないスライドの slug だけを返す', () => {
+        const files = [
+            '---\ntitle: "A"\npublished: true\nslug: a\n---\n本文',
+            '---\ntitle: "B"\npublished: false\nslug: "b"\n---\n',
+            "---\ntitle: 'C'\nslug: c\n---\n",
+        ];
+        assert.deepEqual(unpublishedSlugs(files), ['b', 'c']);
     });
 });
 
