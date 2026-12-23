@@ -473,6 +473,8 @@ const mode = Astro.url.searchParams.get('mode') === 'present' ? 'present' : 'aud
 
   /* Force any cloned .slide inside the preview to display */
   .next-preview-content :global([data-slide]) {
+    /* 複製が本体と同じ遷移名を持つと、View Transition が重複エラーで中断される */
+    view-transition-name: none;
     display: flex !important;
   }
   .next-preview-content :global([data-notes]) {
@@ -645,7 +647,8 @@ const mode = Astro.url.searchParams.get('mode') === 'present' ? 'present' : 'aud
       }
     };
 
-    if (animate && 'startViewTransition' in document) {
+    // 裏に隠れている画面では遷移が必ず中断されるため、アニメーションなしで切り替える
+    if (animate && !document.hidden && 'startViewTransition' in document) {
       document.documentElement.dataset.slideDir = dir;
       pendingTransitions += 1;
       (document as any).startViewTransition(doUpdate).finished.finally(() => {
@@ -820,7 +823,15 @@ const mode = Astro.url.searchParams.get('mode') === 'present' ? 'present' : 'aud
     const url = new URL(location.href);
     url.searchParams.set('mode', 'present');
     url.searchParams.set('slide', String(current));
-    window.open(url.toString(), `slides-presenter-${slug}`);
+    // サイズ指定がないと同じウィンドウのタブで開き、聴衆画面が裏に隠れてしまう
+    const width = Math.min(1280, screen.availWidth);
+    const height = Math.min(800, screen.availHeight);
+    const presenter = window.open(
+      url.toString(),
+      `slides-presenter-${slug}`,
+      `popup,width=${width},height=${height}`,
+    );
+    presenter?.focus();
   }, { signal });
 
   // ===== フルスクリーン（聴衆画面のみ） =====

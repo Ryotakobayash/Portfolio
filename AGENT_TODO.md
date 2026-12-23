@@ -74,6 +74,7 @@ AIエージェントはタスク着手時にまずこのテーブルを走査し
 | [`TASK-039`](#task-039) | 色トークンの DTCG Resolver 化（Terrazzo） | P2 | `DONE` | `tokens/`, `terrazzo.config.mjs`, `src/styles/`, `src/pages/og/[slug].png.ts` |
 | [`TASK-040`](#task-040) | 執筆中スライドの500エラー修正 | P0 | `DONE` | `src/content/talks/2026-12-23-year-of-thinking-about-value.mdx` |
 | [`TASK-041`](#task-041) | 開発時の500エラー原因表示 | P1 | `DONE` | `src/pages/500.astro`, `tests/`, `README.md` |
+| [`TASK-042`](#task-042) | 発表者画面と聴衆画面の連動修正 | P0 | `DONE` | `src/pages/slides/[slug].astro`, `tests/e2e/slides-sync.spec.ts` |
 
 ---
 
@@ -113,6 +114,18 @@ AIエージェントはタスク着手時にまずこのテーブルを走査し
 ---
 
 ## 🚀 Active Tasks
+
+### [TASK-042] 発表者画面と聴衆画面の連動修正
+- Status: `DONE`
+- Completed: 2026-12-23
+- Priority: P0
+- Target Files: `src/pages/slides/[slug].astro`, `tests/e2e/slides-sync.spec.ts`
+- Verification Command: `pnpm test slides-sync`（全画面も含める場合は `--headed` を付ける）
+- User Context: 発表者ウィンドウとフルスクリーンのウィンドウの連動が使えなくなっていた。
+- Acceptance Criteria:
+  - [x] 発表者画面がタブではなく別ウィンドウで開く。
+  - [x] スライド送りが双方向に連動する（聴衆画面が全画面のときも含む）。
+  - [x] 発表者画面で View Transition の重複エラーが出ない。
 
 ### [TASK-041] 開発時の500エラー原因表示
 - Status: `DONE`
