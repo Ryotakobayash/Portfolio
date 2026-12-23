@@ -48,6 +48,16 @@ const { size = 'xl', align = 'center', accent = false } = Astro.props;
 
   .big-text[data-accent="true"] { color: var(--color-text); }
 
+  /* 続けて置いた BigText は、余白を分け合わずに1つのまとまりとして
+     スライドの中央に寄せる（.slide-body の justify-content: center に任せる）。 */
+  .big-text:has(+ .big-text),
+  .big-text + .big-text {
+    flex: 0 0 auto;
+  }
+  .big-text + .big-text {
+    margin-top: 2cqi;
+  }
+
   /* MDX が中身を <p> で包むため、Slide.astro 側の `.slide :global(p)`
      （font-size: 2cqi, color: var(--color-text-secondary), margin あり）
      を打ち消して BigText 自身の font-size / 色 / 行送りを継承させる。 */
