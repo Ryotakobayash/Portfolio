@@ -129,11 +129,12 @@ AIエージェントはタスク着手時にまずこのテーブルを走査し
 
 ### [TASK-040] 執筆中スライドの500エラー修正
 - Status: `DONE`
-- Completed: 2026-12-22
+- Completed: 2026-12-23
 - Priority: P0
 - Target Files: `src/content/talks/2026-12-23-year-of-thinking-about-value.mdx`
 - Verification Command: 対象スライドへのHTTPリクエスト
 - User Context: 執筆中のスライドで500エラーが発生した。スライドの修正は執筆中のため未コミット。
+- Progress (2026-12-23): 画像の不正な識別子と不足していた終了タグを修正し、HTTP 200とAstroビルドを確認。
 - Acceptance Criteria:
   - [x] スライドが正常に表示される。
 
